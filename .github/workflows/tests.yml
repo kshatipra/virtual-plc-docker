@@ -1,0 +1,26 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach
+      - name: Press start and check that the PLC opens the valve
+        run: |
+          sleep 5
+          python3 panel.py start
+          sleep 2
+          python3 panel.py status | tee status.txt
+          grep "valve on" status.txt
+      - if: always()
+        run: docker compose logs

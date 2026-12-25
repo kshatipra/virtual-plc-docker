@@ -1,0 +1,16 @@
+services:
+  plant:
+    build: .
+    image: virtual-plc
+    command: python -m plant.main
+    ports:
+      - "127.0.0.1:5021:5021"   # the control panel, only reachable from this computer
+
+  plc:
+    build: .
+    image: virtual-plc
+    command: python -m plc.main
+    environment:
+      PLANT_HOST: plant
+    depends_on:
+      - plant
